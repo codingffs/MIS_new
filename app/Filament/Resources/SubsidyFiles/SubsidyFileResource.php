@@ -29,6 +29,11 @@ class SubsidyFileResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'file_no';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can_access_subsidy_files;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return SubsidyFileForm::configure($schema);

@@ -26,7 +26,7 @@ class FirmForm
                             ->required()
                             ->maxLength(255),
                         TextInput::make('owner_phone')
-                            ->label('Mobile / Owner Phone')
+                            ->label('Mobile No.')
                             ->tel()
                             ->maxLength(20),
                         Select::make('status')
@@ -49,7 +49,7 @@ class FirmForm
                             ->placeholder('e.g. Manish, Sumit, Harshal')
                             ->maxLength(255),
                         Select::make('marketing_person_id')
-                            ->label('Marketing Person (Synced with Handling Person)')
+                            ->label('Marketing Person')
                             ->relationship('marketingPerson', 'name')
                             ->searchable()
                             ->preload()

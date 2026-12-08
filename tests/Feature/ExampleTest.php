@@ -21,7 +21,7 @@ class ExampleTest extends TestCase
 
     public function test_authenticated_admin_can_access_all_mis_pages(): void
     {
-        $admin = User::where('role', 'admin')->first();
+        $admin = User::where('can_access_users', true)->first();
         $this->assertNotNull($admin);
 
         $this->actingAs($admin);
@@ -41,5 +41,17 @@ class ExampleTest extends TestCase
         ] as $url) {
             $this->get($url)->assertStatus(200);
         }
+    }
+
+    public function test_module_permissions_enforce_403_when_disabled(): void
+    {
+        $staff = User::where('can_access_users', false)->first();
+        $this->assertNotNull($staff);
+
+        $this->actingAs($staff);
+
+        $this->get('/admin/users')->assertStatus(403);
+        $this->get('/admin/firms')->assertStatus(200);
+        $this->get('/admin/subsidy-files')->assertStatus(200);
     }
 }

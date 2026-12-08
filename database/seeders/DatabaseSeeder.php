@@ -66,6 +66,9 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => 'admin',
                 'phone' => '9825000000',
+                'can_access_firms' => true,
+                'can_access_subsidy_files' => true,
+                'can_access_users' => true,
             ]
         );
 

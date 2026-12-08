@@ -22,6 +22,9 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'role',
         'phone',
+        'can_access_firms',
+        'can_access_subsidy_files',
+        'can_access_users',
     ];
 
     /**
@@ -40,6 +43,9 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'can_access_firms' => 'boolean',
+            'can_access_subsidy_files' => 'boolean',
+            'can_access_users' => 'boolean',
         ];
     }
 

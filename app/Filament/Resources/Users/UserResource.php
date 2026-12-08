@@ -29,6 +29,11 @@ class UserResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can_access_users;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return UserForm::configure($schema);

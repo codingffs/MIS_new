@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -20,15 +20,6 @@ class UserForm
                         TextInput::make('name')->required()->maxLength(255),
                         TextInput::make('email')->email()->required()->unique(ignoreRecord: true),
                         TextInput::make('phone')->tel()->maxLength(20),
-                        Select::make('role')
-                            ->options([
-                                'admin' => 'Admin',
-                                'handler' => 'Handling Person',
-                                'marketing' => 'Marketing Person',
-                            ])
-                            ->searchable()
-                            ->default('handler')
-                            ->required(),
                         TextInput::make('password')
                             ->password()
                             ->revealable()
@@ -36,6 +27,25 @@ class UserForm
                             ->dehydrated(fn (?string $state): bool => filled($state))
                             ->minLength(6)
                             ->maxLength(255),
+                    ]),
+
+                Section::make('Module Permissions')
+                    ->description('Toggle ON to show the module menu and allow access for this user.')
+                    ->columnSpanFull()
+                    ->columns(3)
+                    ->schema([
+                        Toggle::make('can_access_firms')
+                            ->label('Clients / Firms')
+                            ->default(true)
+                            ->inline(false),
+                        Toggle::make('can_access_subsidy_files')
+                            ->label('Subsidy Files')
+                            ->default(true)
+                            ->inline(false),
+                        Toggle::make('can_access_users')
+                            ->label('Users & Staff')
+                            ->default(false)
+                            ->inline(false),
                     ]),
             ]);
     }

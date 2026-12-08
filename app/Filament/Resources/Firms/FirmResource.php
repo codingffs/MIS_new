@@ -34,6 +34,11 @@ class FirmResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can_access_firms;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return FirmForm::configure($schema);
