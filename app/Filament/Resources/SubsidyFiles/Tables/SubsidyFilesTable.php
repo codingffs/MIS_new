@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\SubsidyFiles\Tables;
 
 use App\Exports\SubsidyFilesExport;
+use App\Imports\SubsidyFilesImport;
 use App\Models\SubsidyFile;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
@@ -10,11 +11,14 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class SubsidyFilesTable
@@ -71,7 +75,7 @@ class SubsidyFilesTable
                     ->sortable(),
                 TextColumn::make('government_office')
                     ->label('Govt. Office')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('target_date')
                     ->label('Target Date')
                     ->date('d-M-Y')
@@ -84,7 +88,7 @@ class SubsidyFilesTable
                         'Direct follow-up' => 'warning',
                         default => 'gray',
                     })
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('scheme')
@@ -120,6 +124,49 @@ class SubsidyFilesTable
                     ->query(fn (Builder $query): Builder => $query->whereNotNull('target_date')->whereDate('target_date', '<', now())),
             ])
             ->headerActions([
+                Action::make('import_excel')
+                    ->label('Import Excel')
+                    ->icon('heroicon-o-arrow-up-tray')
+                    ->color('primary')
+                    ->modalHeading('Import Subsidy Files (Excel / CSV)')
+                    ->modalDescription('Upload an .xlsx, .xls, or .csv file matching the Phoenix File Data format. Existing firms and file numbers will be updated; new ones will be created.')
+                    ->schema([
+                        FileUpload::make('file')
+                            ->label('Excel / CSV File')
+                            ->disk('local')
+                            ->directory('imports')
+                            ->rules([
+                                function () {
+                                    return function (string $attribute, $value, \Closure $fail): void {
+                                        if (! $value) {
+                                            return;
+                                        }
+                                        $ext = strtolower($value->getClientOriginalExtension());
+                                        if (! in_array($ext, ['xlsx', 'xls', 'csv'], true)) {
+                                            $fail('Please upload a valid .xlsx, .xls, or .csv file.');
+                                        }
+                                    };
+                                },
+                            ])
+                            ->required(),
+                    ])
+                    ->action(function (array $data): void {
+                        $relativePath = $data['file'];
+                        $fullPath = Storage::disk('local')->path($relativePath);
+
+                        try {
+                            $import = new SubsidyFilesImport;
+                            $import->importFile($fullPath);
+
+                            Notification::make()
+                                ->title('Excel Import Complete')
+                                ->body("Created: {$import->createdCount} | Updated: {$import->updatedCount} | Skipped: {$import->skippedCount}")
+                                ->success()
+                                ->send();
+                        } finally {
+                            Storage::disk('local')->delete($relativePath);
+                        }
+                    }),
                 Action::make('export_excel')
                     ->label('Export Excel')
                     ->icon('heroicon-o-arrow-down-tray')
